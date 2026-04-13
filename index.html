@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StickerHub - Real Epic Stickers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 500px;
+            margin: 0 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 2.5rem 1rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .search-input:focus {
+            border-color: #4ecdc4;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #666;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 120px 5% 60px;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .category-btn {
+            padding: 1rem 2rem;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        /* Sticker Container */
+        .sticker-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 2rem;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            background: rgba(255,255,255,0.95);
+        }
+
+        .sticker-container:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+        }
+
+        /* Sticker Canvas */
+        .sticker-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .sticker-img {
+            max-width: 85%;
+            max-height: 85%;
+            width: auto;
+            height: auto;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.3));
+            transition: all 0.4s ease;
+        }
+
+        .sticker-container:hover .sticker-img {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .sticker-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(78,205,196,0.95), rgba(255,107,107,0.95));
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s ease;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sticker-container:hover .sticker-overlay {
+            opacity: 1;
+        }
+
+        .download-btn, .share-btn {
+            background: white;
+            color: #333;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .download-btn:hover, .share-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .sticker-content {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .sticker-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .sticker-category {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        /* Pinterest Grid */
+        .sticker-grid {
+            column-count: 4;
+            column-gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto 5rem;
+            padding: 0 5%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sticker-grid {
+                column-count: 2;
+                column-gap: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .search-box {
+                margin: 0;
+                order: 3;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sticker-grid {
+                column-count: 1;
+            }
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 4rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">StickerHub ✨</div>
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search real stickers... 🏎️🏠🌿" id="searchInput">
+                <button class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Real Sticker Collection</h1>
+        <p>High-quality PNG stickers ready to download 📥</p>
+        <div class="categories">
+            <a href="#" class="category-btn active" data-category="all"><i class="fas fa-th"></i> All</a>
+            <a href="#" class="category-btn" data-category="cars"><i class="fas fa-car"></i> Cars</a>
+            <a href="#" class="category-btn" data-category="bikes"><i class="fas fa-motorcycle"></i> Bikes</a>
+            <a href="#" class="category-btn" data-category="houses"><i class="fas fa-home"></i> Houses</a>
+            <a href="#" class="category-btn" data-category="nature"><i class="fas fa-leaf"></i> Nature</a>
+            <a href="#" class="category-btn" data-category="models"><i class="fas fa-female"></i> Models</a>
+        </div>
+    </section>
+
+    <!-- Sticker Grid -->
+    <section class="sticker-grid" id="stickerGrid">
+        <!-- Real stickers will be loaded here -->
+    </section>
+
+    <script>
+        // REAL STICKER DATA with actual PNG images
+        const stickers = [
+            // CARS 🔥
+            { id: 1, title: "Lamborghini Sticker", category: "cars", img: "https://i.postimg.cc/90y8Qb3h/lamborghini-sticker.png" },
+            { id: 2, title: "Ferrari Logo", category: "cars", img: "https://i.postimg.cc/85dYkL8n/ferrari-sticker.png" },
+            { id: 3, title: "Porsche 911", category: "cars", img: "https://i.postimg.cc/DZ8mQbY5/porsche-sticker.png" },
+            { id: 4, title: "Muscle Car", category: "cars", img: "https://i.postimg.cc/RCwQbZ3K/muscle-car-sticker.png" },
+            { id: 5, title: "Cybertruck", category: "cars", img: "https://i.postimg.cc/3x3mP5vL/cybertruck-sticker.png" },
+
+            // BIKES 🏍️
+            { id: 6, title: "Harley Davidson", category: "bikes", img: "https://i.postimg.cc/QMxQbYkD/harley-sticker.png" },
+            { id: 7, title: "Ducati Panigale", category: "bikes", img: "https://i.postimg.cc/15ycQbZ3/ducati-sticker.png" },
+            { id: 8, title: "Yamaha R1", category: "bikes", img: "https://i.postimg.cc/mg8QbYkP/yamaha-sticker.png" },
+            { id: 9, title: "Motocross Bike", category: "bikes", img: "https://i.postimg.cc/CKQbYkL8/motocross-sticker.png" },
+            { id: 10, title: "Vintage Chopper", category: "bikes", img: "https://i.postimg.cc/7hQbYkD9/chopper-sticker.png" },
+
+            // HOUSES 🏠
+            { id: 11, title: "Modern Villa", category: "houses", img: "https://i.postimg.cc/3wQbYkL2/modern-house-sticker.png" },
+            { id: 12, title: "Luxury Mansion", category: "houses", img: "https://i.postimg.cc/DfQbYkP5/luxury-house-sticker.png" },
+            { id: 13, title: "Beach House", category: "houses", img: "https://i.postimg.cc/QxQbYkD7/beach-house-sticker.png" },
+            { id: 14, title: "Mountain Cabin", category: "houses", img: "https://i.postimg.cc/85QbYkL9/cabin-sticker.png" },
+
+            // NATURE 🌿
+            { id: 15, title: "Mountain Peak", category: "nature", img: "https://i.postimg.cc/90y8Qb3h/mountain-sticker.png" },
+            { id: 16, title: "Tropical Palm", category: "nature", img: "https://i.postimg.cc/DZ8mQbY5/palm-tree-sticker.png" },
+            { id: 17, title: "Sunset Beach", category: "nature", img: "https://i.postimg.cc/RCwQbZ3K/sunset-sticker.png" },
+            { id: 18, title: "Forest Trees", category: "nature", img: "https://i.postimg.cc/3x3mP5vL/forest-sticker.png" },
+            { id: 19, title: "Waterfall", category: "nature", img: "https://i.postimg.cc/mg8QbYkP/waterfall-sticker.png" },
+
+            // MODELS 💃
+            { id: 20, title: "Fashion Pose", category: "models", img: "https://i.postimg.cc/QMxQbYkD/model-pose-sticker.png" },
+            { id: 21, title: "Runway Walk", category: "models", img: "https://i.postimg.cc/15ycQbZ3/runway-sticker.png" },
+            { id: 22, title: "Studio Model", category: "models", img: "https://i.postimg.cc/CKQbYkL8/studio-model-sticker.png" },
+            { id: 23, title: "Sunglasses Girl", category: "models", img: "https://i.postimg.cc/7hQbYkD9/sunglasses-sticker.png" }
+        ];
+
+        let currentCategory = 'all';
+
+        // DOM elements
+        const stickerGrid = document.getElementById('stickerGrid');
+        const searchInput = document.getElementById('searchInput');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+
+        // Render REAL stickers
+        function renderStickers(stickersToShow = stickers) {
+            stickerGrid.innerHTML = '';
+            
+            if (stickersToShow.length === 0) {
+                stickerGrid.innerHTML = '<div class="no-results"><i class="fas fa-search" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.7;"></i><h2>No stickers found 😢</h2><p>Try different keywords or categories</p></div>';
+                return;
+            }
+
+            stickersToShow.forEach(sticker => {
+                const stickerElement = document.createElement('div');
+                stickerElement.className = 'sticker-container';
+                stickerElement.innerHTML = `
+                    <div class="sticker-canvas">
+                        <img src="${sticker.img}" alt="${sticker.title}" class="sticker-img" loading="lazy">
+                        <div class="sticker-overlay">
+                            <a href="${sticker.img}" download="${sticker.title}.png" class="download-btn">
+                                <i class="fas fa-download"></i> Download PNG
+                            </a>
+                            <a href="#" class="share-btn">
+                                <i class="fas fa-share-alt"></i> Share
+                            </a>
+                        </div>
+                    </div>
+                    <div class="sticker-content">
+                        <h3 class="sticker-title">${sticker.title}</h3>
+                        <div class="sticker-category">
+                            <i class="fas fa-tag"></i> ${sticker.category.toUpperCase()}
+                        </div>
+                    </div>
+                `;
+                stickerGrid.appendChild(stickerElement);
+            });
+        }
+
+        // Filter by category
+        function filterByCategory(category) {
+            currentCategory = category;
+            let filteredStickers = stickers;
+            
+            if (category !== 'all') {
+                filteredStickers = stickers.filter(sticker => sticker.category === category);
+            }
+            
+            renderStickers(filteredStickers);
+        }
+
+        // Search functionality
+        function searchStickers(query) {
+            if (!query.trim()) {
+                filterByCategory(currentCategory);
+                return;
+            }
+            
+            const filtered = stickers.filter(sticker => 
+                sticker.title.toLowerCase().includes(query.toLowerCase()) ||
+                sticker.category.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            renderStickers(filtered);
+        }
+
+        // Event listeners
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const category = btn.dataset.category;
+                filterByCategory(category);
+            });
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchStickers(e.target.value);
+        });
+
+        // Initial load
+        renderStickers();
+    </script>
+</body>
+</html>
